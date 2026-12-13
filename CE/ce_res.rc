@@ -263,7 +263,7 @@ END
  * "GAIKOKU-English" and "NIHON-Japanese" still fit - IDC_VC_JAPANESE is
  * one control shown at two different strings, not two controls, so
  * they're always exactly the same box). */
-IDD_VIDEOCONFIG DIALOG 0, 0, 190, 134
+IDD_VIDEOCONFIG DIALOG 0, 0, 190, 154
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Video Config"
 FONT 9, "Tahoma"
@@ -284,10 +284,18 @@ BEGIN
      * CeBmpFontDrawOwnerCheckbox() (ce_bmpfont.c). */
     CHECKBOX    "No Sprite Limit", IDC_VC_TRANSPARENCY,  8, 24, 160, 12, BS_OWNERDRAW
 
-    LTEXT       "Frame Skip:",  IDC_VC_LBL_FRAMESKIP,   8, 42,  90, 12
-    PUSHBUTTON  "-",            IDC_VC_FRAMESKIP_DOWN, 100, 40,  14, 12, BS_OWNERDRAW
-    PUSHBUTTON  "Off",          IDC_VC_FRAMESKIP_LABEL,116, 39,  26, 14, WS_TABSTOP | BS_OWNERDRAW
-    PUSHBUTTON  "+",            IDC_VC_FRAMESKIP_UP,   144, 40,  14, 12, BS_OWNERDRAW
+    /* Skip Mode (v1.5.0): a new row where Frame Skip was; everything
+     * below it moved down 18 (same as PopSNES v1.5.0 / PopGBA v1.4.0).
+     * The value is 40 wide (like Scale) so "Manual" fits. */
+    LTEXT       "Skip Mode:",   IDC_VC_LBL_FSMODE,      8, 42,  90, 12
+    PUSHBUTTON  "-",            IDC_VC_FSMODE_MINUS,   100, 40,  14, 12, BS_OWNERDRAW
+    PUSHBUTTON  "Auto",         IDC_VC_FSMODE_VALUE,   116, 39,  40, 14, WS_TABSTOP | BS_OWNERDRAW
+    PUSHBUTTON  "+",            IDC_VC_FSMODE_PLUS,    158, 40,  14, 12, BS_OWNERDRAW
+
+    LTEXT       "Frame Skip:",  IDC_VC_LBL_FRAMESKIP,   8, 60,  90, 12
+    PUSHBUTTON  "-",            IDC_VC_FRAMESKIP_DOWN, 100, 58,  14, 12, BS_OWNERDRAW
+    PUSHBUTTON  "Off",          IDC_VC_FRAMESKIP_LABEL,116, 57,  26, 14, WS_TABSTOP | BS_OWNERDRAW
+    PUSHBUTTON  "+",            IDC_VC_FRAMESKIP_UP,   144, 58,  14, 12, BS_OWNERDRAW
 
     /* Round 26 (user request): this row's "-/value/+" group (total
      * width 14+2+90+2+14=122) is centred within the dialog's own 190
@@ -299,16 +307,16 @@ BEGIN
      * (BS_OWNERDRAW, ce_bmpfont.c) instead of the OS-native font that
      * needed jptahoma.ttc to render Japanese - see ce_video.c's
      * UpdateLanguageLabel. */
-    PUSHBUTTON  "-",              IDC_VC_LANG_MINUS,      34, 61,  14, 12, BS_OWNERDRAW
-    PUSHBUTTON  "English",        IDC_VC_JAPANESE,        50, 60,  90, 14, WS_TABSTOP | BS_OWNERDRAW
-    PUSHBUTTON  "+",              IDC_VC_LANG_PLUS,      142, 61,  14, 12, BS_OWNERDRAW
+    PUSHBUTTON  "-",              IDC_VC_LANG_MINUS,      34, 79,  14, 12, BS_OWNERDRAW
+    PUSHBUTTON  "English",        IDC_VC_JAPANESE,        50, 78,  90, 14, WS_TABSTOP | BS_OWNERDRAW
+    PUSHBUTTON  "+",              IDC_VC_LANG_PLUS,      142, 79,  14, 12, BS_OWNERDRAW
 
     /* Enable Debug Logging: while unchecked (the default) CeLog() is a
      * no-op and no log file is created - see ce_log.h. Same BS_OWNERDRAW
      * checkbox pitfall as the Sprite Limit box above; ce_video.c keeps
      * s_debugLog as the source of truth and paints it via
      * CeBmpFontDrawOwnerCheckbox(). */
-    CHECKBOX    "Enable Debug Logging", IDC_VC_DEBUGLOG, 8, 74, 160, 12, BS_OWNERDRAW
+    CHECKBOX    "Enable Debug Logging", IDC_VC_DEBUGLOG, 8, 92, 160, 12, BS_OWNERDRAW
 
     /* Main menu key: caption and key button on one row, laid out like
      * Frame Skip above (caption at y+3 of the button, button at x=100).
@@ -318,11 +326,18 @@ BEGIN
      * 2026-11-14 with the button at x=106; x=100 was then asked for
      * since it fits there too. The button is 80 wide so "Press key (5)"
      * fits. OK moved down 16 and the dialog grew 118 -> 134, inside
-     * IDD_MAINMENU's 210x154. */
-    LTEXT       "Main Menu Key:", IDC_VC_LBL_MENUKEY,     8, 92,  90, 12
-    PUSHBUTTON  "None",         IDC_VC_MENUKEY,         100, 89,  80, 14, WS_TABSTOP | BS_OWNERDRAW
+     * IDD_MAINMENU's 210x154. v1.5.0: the button is 16 high (was 14,
+     * "Press key"'s y lost its bottom - Galmuri14's descenders reach 2
+     * rows below the 16px cell, onto the XOR focus rectangle or past the
+     * button's edge), one more on top and bottom so its center stays at
+     * the caption's (same as PopSNES v1.4.0); this row and OK moved down
+     * 18 for the Skip Mode row and OK 2 more for the taller button
+     * (OK 110 -> 130), dialog 134 -> 154 - the same height as
+     * IDD_MAINMENU. */
+    LTEXT       "Main Menu Key:", IDC_VC_LBL_MENUKEY,     8, 110, 90, 12
+    PUSHBUTTON  "None",         IDC_VC_MENUKEY,         100, 106, 80, 16, WS_TABSTOP | BS_OWNERDRAW
 
-    DEFPUSHBUTTON "OK",  IDOK,                          70, 110, 50, 14, BS_OWNERDRAW
+    DEFPUSHBUTTON "OK",  IDOK,                          70, 130, 50, 14, BS_OWNERDRAW
 END
 
 /* Custom ROM picker (see ce_fileopen.c) - replaces GetOpenFileNameW(),

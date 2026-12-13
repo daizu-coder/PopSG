@@ -47,6 +47,12 @@ void CeShowSoundConfigDialog(HWND owner);
  * to call every frame regardless of whether a device is open. */
 void CeAudioGetBufferStatus(int *active, unsigned *occupancyPercent, int *underrunLikely);
 
+/* How many waveOut buffers the drain thread has had to pad with silence
+ * (the ring ran dry) since the device was first opened, not counting the
+ * paused stretch (menu / settings dialogs). Only ever grows (wraps at
+ * 2^32); ce_main.c's perf log prints the difference every ~5s (v1.5.0). */
+unsigned CeAudioGetUnderrunCount(void);
+
 /* True while a waveOut device is actually open (CeAudioStart succeeded
  * and CeAudioStop hasn't run). ce_main.c's frame limiter uses this to
  * decide between audio-backed pacing and its GetTickCount fallback. */
